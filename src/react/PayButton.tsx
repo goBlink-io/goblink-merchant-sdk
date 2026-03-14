@@ -83,21 +83,24 @@ export function PayButton({
       window.open(payment.paymentUrl, "_blank", "noopener,noreferrer");
 
       // Poll for completion
-      const pollInterval = setInterval(async () => {
+      const paymentId = encodeURIComponent(payment.id);
+      const pollIntervalId = setInterval(async () => {
         try {
-          const statusRes = await fetch(`${baseUrl}/payments/${payment.id}`, {
+          const statusRes = await fetch(`${baseUrl}/payments/${paymentId}`, {
             headers: { Authorization: `Bearer ${apiKey}` },
           });
           if (!statusRes.ok) return;
           const statusData = (await statusRes.json()) as { status: PaymentStatus };
           if (statusData.status === "confirmed") {
-            clearInterval(pollInterval);
+            clearInterval(pollIntervalId);
+            clearTimeout(pollTimeoutId);
             onSuccess?.(payment.id);
           } else if (
             statusData.status === "failed" ||
             statusData.status === "expired"
           ) {
-            clearInterval(pollInterval);
+            clearInterval(pollIntervalId);
+            clearTimeout(pollTimeoutId);
             onError?.(new Error(`Payment ${statusData.status}`));
           }
         } catch {
@@ -106,7 +109,7 @@ export function PayButton({
       }, 3000);
 
       // Stop polling after 30 minutes
-      setTimeout(() => clearInterval(pollInterval), 30 * 60 * 1000);
+      const pollTimeoutId = setTimeout(() => clearInterval(pollIntervalId), 30 * 60 * 1000);
     } catch (error) {
       onError?.(error instanceof Error ? error : new Error(String(error)));
     } finally {

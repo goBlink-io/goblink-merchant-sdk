@@ -43,6 +43,9 @@ function getRawBody(req: WebhookRequest): Promise<string> {
     return Promise.resolve(req.body);
   }
   if (req.body && typeof req.body === "object") {
+    // WARNING: re-serialising a parsed body may produce different bytes than the
+    // original payload, which will break HMAC verification.  Prefer configuring
+    // your server to pass the raw body string instead.
     return Promise.resolve(JSON.stringify(req.body));
   }
   return new Promise((resolve, reject) => {

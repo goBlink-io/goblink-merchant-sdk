@@ -80,7 +80,7 @@ export function PaymentStatus({
   useEffect(() => {
     const poll = async () => {
       try {
-        const res = await fetch(`${baseUrl}/payments/${paymentId}`, {
+        const res = await fetch(`${baseUrl}/payments/${encodeURIComponent(paymentId)}`, {
           headers: { Authorization: `Bearer ${apiKey}` },
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
